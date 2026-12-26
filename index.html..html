@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>IPL 2027 Simulator</title>
+<meta name="claude:search" content="Cricket season simulator for IPL 2027 with all ten squads after the December 2026 auction. Play matches, see scorecards, points table, playoffs and Orange and Purple Cap leaders.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700&display=swap">
+<style>
+/* single column: header, three tabs, content */
+:root{--bg:#f2f4fb;--panel:#fff;--fg:#101a33;--dim:#596585;--line:#d9deed;--accent:#2438a8;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1224;--panel:#161f3a;--fg:#eef1fc;--dim:#98a4c8;--line:#2a355a;--accent:#ffc83d;--on:#101a33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1224;--panel:#161f3a;--fg:#eef1fc;--dim:#98a4c8;--line:#2a355a;--accent:#ffc83d;--on:#101a33;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+#view{display:flex;flex-direction:column;gap:12px}
+h1,h2,h3{margin:0;font-family:"Bebas Neue",Impact,sans-serif;font-weight:400}h1{font-size:40px;line-height:1}h2{font-size:34px}h3{font-size:24px}
+nav,.acts{display:grid;gap:8px;grid-template-columns:1fr 1fr}nav{grid-template-columns:repeat(4,1fr)}nav button{padding:11px 2px}
+button,select{font:700 14px Inter,system-ui,sans-serif;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+select{margin-left:6px;max-width:75%}
+nav button[aria-pressed=true],.acts .main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.acts .main{grid-column:1/-1;font-size:17px}.acts .main.half{grid-column:auto}
+.card{background:var(--panel);border-radius:10px;padding:10px 12px}.card p{margin:4px 0}
+.dim{color:var(--dim)}.res{font-weight:700}
+summary{padding:6px 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+td small{display:block;color:var(--dim)}
+tr.cut td{border-bottom:2px solid var(--accent)}tr.me td{font-weight:700;background:var(--panel)}
+.tag{display:inline-block;border-left:5px solid var(--c);padding-left:6px}
+.champ{border:3px solid var(--c);border-radius:12px;text-align:center;padding:16px;background:var(--panel)}
+.scroll{overflow-x:auto}
+ul{columns:2;padding:0;margin:6px 0;list-style:none}li{color:var(--dim);break-inside:avoid;padding:2px 0}li.xi{color:var(--fg);font-weight:700}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.modes button{padding:11px 2px}
+.modes button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.lab{margin:0;color:var(--dim)}.big{font:32px "Bebas Neue",Impact,sans-serif}
+.balls{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-top:8px}.balls i{font-style:normal;font-weight:700;min-width:28px;height:28px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center}
+.balls i.f{background:var(--accent);color:var(--on)}.balls i.w{background:#c8102e;color:#fff}
+.pl{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.pl span{flex:1;min-width:0}.pl small{color:var(--dim)}
+label select{max-width:100%}button:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<main><h1>IPL 2027 Simulator</h1>
+<nav><button data-tab="season">Season</button><button data-tab="play">Play</button><button data-tab="stats">Leaders</button><button data-tab="squads">Squads</button></nav>
+<div id="view"></div>
+<p class="dim" style="font-size:12px">Unofficial fan game, not affiliated with the BCCI, the IPL or any team. Player ratings are made up for play. Your progress is saved only in this browser.</p></main>
+<script>
+const TEAMS=[["CSK","Chennai Super Kings","#f5c518",[["Ruturaj Gaikwad",85,0,0],["Sanju Samson",87,0,0],["Ayush Mhatre",74,10,0],["Urvil Patel",68,0,0],["Dewald Brevis",79,10,1],["Sarfaraz Khan",72,0,0],["Nitish Rana",70,30,0],["Shivam Dube",80,40,0],["Kartik Sharma",66,0,0],["Prashant Veer",50,62,0],["Jack Edwards",58,66,1],["Jamie Overton",62,72,1],["Daksh Kamra",35,30,0],["Ramakrishna Ghosh",35,55,0],["Akeal Hosein",35,78,1],["Nathan Smith",40,70,1],["Shreyas Gopal",35,65,0],["Anshul Kamboj",30,77,0],["Rahul Chahar",22,73,0],["Avesh Khan",15,77,0],["Tushar Deshpande",15,72,0],["Noor Ahmad",12,84,1],["Mukesh Choudhary",8,67,0],["Gurjapneet Singh",8,64,0],["Samant Jakhar",40,30,0]]],["DC","Delhi Capitals","#2f6fe0",[["KL Rahul",87,0,0],["Prithvi Shaw",67,0,0],["Sahil Parakh",45,0,0],["Rishabh Pant",83,0,0],["Tristan Stubbs",80,20,1],["David Miller",78,0,1],["Sameer Rizvi",70,0,0],["Ashutosh Sharma",68,0,0],["Axar Patel",68,83,0],["Paul Walter",60,55,1],["Vipraj Nigam",50,68,0],["Madhav Tiwari",45,55,0],["Ashwin Hebbar",45,0,0],["Aryaman Singh",40,0,0],["Vivek Shelar",30,30,0],["Kyle Jamieson",42,74,1],["Auqib Nabi",38,72,0],["Tripurana Vijay",30,55,0],["Jaydev Unadkat",22,70,0],["Zeeshan Ansari",12,64,0],["Lungi Ngidi",12,80,1],["Mukesh Kumar",10,73,0],["Mahli Beardman",10,66,1],["Sonny Baker",10,68,1],["Sukhdeep Singh Bajwa",10,60,0]]],["GT","Gujarat Titans","#5b7db8",[["Shubman Gill",91,0,0],["B. Sai Sudharsan",89,0,0],["Jos Buttler",88,0,1],["Tom Banton",72,0,1],["Glenn Phillips",76,35,1],["Kumar Kushagra",55,0,0],["Anuj Rawat",52,0,0],["Yash Rathod",50,0,0],["Washington Sundar",66,74,0],["Rahul Tewatia",67,40,0],["Suryansh Shedge",58,45,0],["Nishant Sindhu",52,50,0],["Jason Holder",58,77,1],["Md Kounain Quraishi",30,40,0],["Rashid Khan",58,89,1],["Jayant Yadav",35,60,0],["Harshal Patel",35,78,0],["Mohd Arshad Khan",40,62,0],["R Sai Kishore",25,76,0],["Manav Suthar",25,66,0],["Kagiso Rabada",30,85,1],["Anrich Nortje",12,78,1],["Mohammed Siraj",12,83,0],["Prasidh Krishna",8,82,0],["Ashok Sharma",10,68,0]]],["KKR","Kolkata Knight Riders","#7a4bb5",[["Finn Allen",80,0,1],["Tim Seifert",74,0,1],["Angkrish Raghuvanshi",73,0,0],["Rahul Tripathi",68,0,0],["Cameron Green",82,70,1],["Rinku Singh",82,0,0],["Nehal Wadhera",73,0,0],["Rovman Powell",70,20,1],["Manish Pandey",60,0,0],["Dan Lawrence",65,40,1],["Ben Stokes",78,76,1],["Ramandeep Singh",62,40,0],["Sarthak Ranjan",40,0,0],["Sairaj Patil",35,30,0],["Anukul Roy",48,63,0],["Sunil Narine",72,85,1],["Harshit Rana",35,79,0],["Shamar Joseph",20,71,1],["Vaibhav Arora",15,75,0],["Kartik Tyagi",12,70,0],["Yudhvir Singh",30,65,0],["Onkar Tarmale",10,55,0],["Saurabh Dubey",8,58,0],["Prashant Solanki",8,62,0],["Varun Chakaravarthy",8,86,0]]],["LSG","Lucknow Super Giants","#e0567a",[["Aiden Markram",80,35,1],["Josh Inglis",79,0,1],["Nicholas Pooran",90,0,1],["Ayush Badoni",72,25,0],["Abdul Samad",68,20,0],["Mukul Choudhary",62,0,0],["Akshat Raghuwanshi",50,0,0],["Arshin Kulkarni",48,35,0],["Uday Saharan",45,0,0],["Rohan Rana",35,20,0],["Sam Curran",68,72,1],["Shahbaz Ahmed",55,62,0],["Arjun Tendulkar",35,58,0],["Emanjot Singh Chahal",25,50,0],["Raj Limbani",25,55,0],["Siddharth Joon",20,55,0],["Deepak Chahar",30,76,0],["Kuldeep Yadav",18,87,0],["Digvesh Rathi",10,72,0],["Mohsin Khan",12,75,0],["Mayank Yadav",8,78,0],["Prince Yadav",12,71,0],["Akash Singh",8,62,0],["Spencer Johnson",10,72,1],["Dushmantha Chameera",20,74,1]]],["MI","Mumbai Indians","#1f86d6",[["Rohit Sharma",82,0,0],["Quinton de Kock",82,0,1],["Ryan Rickelton",76,0,1],["Suryakumar Yadav",91,0,0],["Tilak Varma",86,25,0],["Sherfane Rutherford",74,20,1],["Naman Dhir",72,30,0],["Will Jacks",76,60,1],["Raj Angad Bawa",50,55,0],["Rahul Kumar",40,20,0],["Divyansh Joshi",35,30,0],["Krish Bhagat",30,50,0],["SDNV Prasad",30,30,0],["Kartik Yadav",25,45,0],["Navpreet Singh",25,45,0],["Corbin Bosch",52,71,1],["Mitchell Santner",50,80,1],["Shardul Thakur",45,71,0],["Jhathavedh Subramanyan",20,50,0],["Arshdeep Singh",15,86,0],["Jasprit Bumrah",15,96,0],["Matheesha Pathirana",8,82,1],["Ashwani Kumar",10,68,0],["Raghu Sharma",8,60,0]]],["PBKS","Punjab Kings","#e0343c",[["Priyansh Arya",79,0,0],["Prabhsimran Singh",80,0,0],["Shreyas Iyer",89,0,0],["Cooper Connolly",72,40,1],["Shashank Singh",76,20,0],["Hardik Pandya",82,78,0],["Marcus Stoinis",74,55,1],["Musheer Khan",52,40,0],["Vishnu Vinod",50,0,0],["Harnoor Pannu",45,0,0],["Tejasvi Dahiya",45,0,0],["Kartik Chadha",30,30,0],["Nikhil Chaudhary",50,45,1],["Aman Khan",45,45,0],["Azmatullah Omarzai",65,73,1],["Harpreet Brar",45,70,0],["Gurnoor Brar",20,60,0],["Xavier Bartlett",22,73,1],["Ben Dwarshuis",35,70,1],["Richard Gleeson",8,68,1],["Trent Boult",15,84,1],["Akash Deep",20,72,0],["Vyshak Vijaykumar",15,70,0],["Yash Thakur",12,68,0],["Yuzvendra Chahal",8,83,0]]],["RR","Rajasthan Royals","#e83e8c",[["Yashasvi Jaiswal",89,0,0],["Vaibhav Sooryavanshi",88,0,0],["Lhuan-dre Pretorius",68,0,1],["Riyan Parag",78,40,0],["Dhruv Jurel",79,0,0],["Donovan Ferreira",72,25,1],["Shubham Dubey",60,0,0],["Aman Rao Perala",45,0,0],["James Coles",55,45,1],["Kodimela Himateja",35,20,0],["Ravindra Jadeja",70,80,0],["Dasun Shanaka",62,45,1],["JJ Basson",30,50,1],["Vikalp Tiwari",20,50,0],["Pukhraj Mann",30,30,0],["Jofra Archer",35,87,1],["Ravi Bishnoi",10,80,0],["Mohammed Shami",18,83,0],["Sandeep Sharma",10,75,0],["Nandre Burger",10,76,1],["Nahid Rana",8,76,1],["Brijesh Sharma",10,60,0],["Sushant Mishra",8,60,0],["Manimaran Siddharth",8,62,0],["Yash Raj Punja",8,58,0]]],["RCB","Royal Challengers Bengaluru","#c8102e",[["Virat Kohli",92,0,0],["Phil Salt",85,0,1],["Devdutt Padikkal",76,0,0],["Rajat Patidar",82,0,0],["Venkatesh Iyer",73,25,0],["Jitesh Sharma",74,0,0],["Tim David",82,0,1],["Jordan Cox",65,0,1],["Shahrukh Khan",60,20,0],["Krunal Pandya",58,74,0],["Romario Shepherd",68,62,1],["Tom Curran",40,68,1],["Kanishk Chouhan",35,45,0],["Manvanth Kumar",30,40,0],["Badal Rawat",35,20,0],["Pratyush Kumar",30,30,0],["Vicky Ostwal",20,62,0],["Bhuvneshwar Kumar",30,86,0],["Josh Hazlewood",12,91,1],["Yash Dayal",8,72,0],["Rasikh Salam Dar",18,73,0],["Suyash Sharma",8,72,0],["Jacob Duffy",8,76,1],["Nuwan Thushara",5,72,1],["Abhinandan Singh",10,55,0]]],["SRH","Sunrisers Hyderabad","#f26a21",[["Abhishek Sharma",93,35,0],["Ishan Kishan",85,0,0],["Rachin Ravindra",72,40,1],["Heinrich Klaasen",91,0,1],["Nitish Kumar Reddy",73,58,0],["Shimron Hetmyer",75,0,1],["Aniket Verma",70,0,0],["Smaran Ravichandran",60,0,0],["Salil Arora",58,0,0],["Shai Hope",74,0,1],["Abishek Porel",66,0,0],["Ravi Singh",35,0,0],["Bailapudi Yeswanth",25,30,0],["Harsh Dubey",45,66,0],["Shivang Kumar",25,58,0],["Krains Fuletra",15,55,0],["Pat Cummins",48,85,1],["Brydon Carse",40,72,1],["Abhilash Shetty",10,55,0],["Nathan Ellis",18,79,1],["Khaleel Ahmed",8,76,0],["T Natarajan",8,76,0],["Eshan Malinga",8,77,1],["Sakib Hussain",8,66,0],["Praful Hinge",8,65,0]]]];
+function pickXI(t){const ps=TEAMS[t][3],xi=new Set();let os=0;
+ const add=i=>{if(xi.has(i)||ps[i][3]&&os>=4)return false;xi.add(i);os+=ps[i][3];return true};
+ const by=f=>ps.map((_,i)=>i).sort((a,b)=>f(ps[b])-f(ps[a]));
+ const WK=['Sanju Samson','KL Rahul','Jos Buttler','Finn Allen','Nicholas Pooran','Quinton de Kock','Prabhsimran Singh','Dhruv Jurel','Phil Salt','Ishan Kishan'];
+ add(ps.findIndex(p=>WK.includes(p[0])));
+ let n=0;for(const i of by(p=>p[2]))if(n<5&&add(i))n++;
+ for(const i of by(p=>Math.max(p[1],(p[1]+p[2])*.62)))if(xi.size<11)add(i);
+ return [...xi].sort((a,b)=>a-b)}
+function outcome(bs,ws,o,agg,plan){const A=AGG[agg],d=bs-ws,death=o>=16?1.3:o<6?1.1:1;let w=1,f=1,x=1,wd=.035,dot=0;
+ if(plan==='def'){w=.75;f=.75;x=.7;dot=-.05}else if(plan==='att'){w=1.3;f=1.2;x=1.1}
+ else if(plan==='death'){wd=.065;if(o>=16){w=1.15;f=.75;x=.6;dot=.04}else{w=.9;f=1.05;x=.95}}
+ if(Math.random()<wd)return{wide:true};
+ const pw=Math.max(.018,.044*(1-d/75))*(o>=16?1.3:1)*A[1]*w,p6=Math.max(.008,.062*(1+d/45))*death*A[3]*x,p4=Math.max(.03,.13*(1+d/90))*death*A[2]*f,r=Math.random();
+ if(r<pw)return{out:true,run:0};if(r<pw+p6)return{run:6};if(r<pw+p6+p4)return{run:4};
+ const q=Math.random(),z=.44-d/350+A[4]+dot;return{run:q<z?0:q<.90?1:q<.995?2:3}}
+function innings(bt,bw,target){const BX=pickXI(bt),FX=pickXI(bw),bat=i=>TEAMS[bt][3][i],bowl=i=>TEAMS[bw][3][i];
+ const bs=BX.map(i=>({i,r:0,b:0,out:''})),att=[...FX].sort((a,b)=>bowl(b)[2]-bowl(a)[2]).slice(0,6).map(i=>({i,balls:0,r:0,w:0}));
+ let s=0,w=0,balls=0,on=0,off=1,next=2,prev=null;
+ for(let o=0;o<20&&w<10&&!(target&&s>=target);o++){
+  const can=att.filter(a=>a!==prev&&a.balls<24);
+  const score=a=>bowl(a.i)[2]*(.6+Math.random()*.8)+(24-a.balls);
+  const bo=can.sort((a,b)=>score(b)-score(a))[0];prev=bo;
+  for(let l=0;l<6&&w<10&&!(target&&s>=target);){
+   const c=bs[on],z=outcome(bat(c.i)[1],bowl(bo.i)[2],o,'bal','bal');if(z.wide){s++;bo.r++;continue}
+   const out=z.out,run=z.run;
+   l++;balls++;bo.balls++;c.b++;
+   if(out){w++;bo.w++;c.out='b '+bowl(bo.i)[0];if(next<11)on=next++}
+   else{c.r+=run;s+=run;bo.r+=run;if(run%2)[on,off]=[off,on]}
+  }
+  [on,off]=[off,on];
+ }
+ return {t:bt,vs:bw,s,w,balls,bat:bs.filter((x,k)=>k<Math.max(2,next)),bowl:att.filter(a=>a.balls)}}
+function play(a,b){if(Math.random()<.5)[a,b]=[b,a];
+ const x=innings(a,b),y=innings(b,a,x.s+1);let win,txt;
+ if(y.s>x.s){win=b;txt=TEAMS[b][0]+' won by '+(10-y.w)+' wickets'}
+ else if(y.s<x.s){win=a;const m=x.s-y.s;txt=TEAMS[a][0]+' won by '+m+' run'+(m>1?'s':'')}
+ else{win=Math.random()<.5?a:b;txt=TEAMS[win][0]+' won the Super Over'}
+ return {a,b,x,y,win,txt}}
+function fixtures(){const f=[];for(let i=0;i<10;i++)for(let j=i+1;j<10;j++){f.push([i,j]);const d=Math.min(j-i,10-j+i);if(d==1||d==2||d==5)f.push([j,i])}
+ for(let i=f.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[f[i],f[j]]=[f[j],f[i]]}return f}
+const AGG={def:['Defend',.55,.6,.3,.12],bal:['Balanced',1,1,1,0],att:['Attack',1.35,1.25,1.45,-.03],all:['All out',1.9,1.35,2.1,-.06]};
+const PLAN={def:'Defensive',bal:'Balanced',att:'Aggressive',death:'Death overs'};
+const PTIP={def:'Saves runs, takes fewer wickets.',bal:'No extra risk either way.',att:'More wickets, but more boundaries.',death:'Best in overs 17 to 20. More wides.'};
+let G=null,LK='ipl27live';
+const nm=(t,i)=>TEAMS[t][3][i][0];
+function gsave(){try{localStorage.setItem(LK,JSON.stringify(G))}catch(e){}}
+try{G=JSON.parse(localStorage.getItem(LK));if(G&&!PLAN[G.plan])G.plan='bal';if(G&&G.stage==='play'&&!G.xis)G=null}catch(e){}
+function newGame(me,opp,season){G={me,opp,season,xi:pickXI(me),stage:'pick',agg:'bal',plan:'bal',inn:[],auto:false}}
+const bowlers=xi=>t=>xi.filter(i=>TEAMS[t][3][i][2]>0);
+function xiError(){const p=G.xi.map(i=>TEAMS[G.me][3][i]);
+ if(p.length!==11)return 'Pick exactly 11 ('+p.length+' picked)';
+ if(p.filter(x=>x[3]).length>4)return 'Only 4 overseas players allowed';
+ if(p.filter(x=>x[2]>0).length<5)return 'Pick at least 5 players who can bowl';return ''}
+function newInn(t,vs){const xi=G.xis[t].slice(),f=G.xis[vs].slice();
+ return {t,vs,f,bats:[{i:xi[0],r:0,b:0,out:''},{i:xi[1],r:0,b:0,out:''}],on:0,off:1,queue:xi.slice(2),bw:{},bowler:null,prev:null,s:0,w:0,balls:0,over:[],comm:[]}}
+function startMatch(batFirst){const a=batFirst?G.me:G.opp,b=batFirst?G.opp:G.me;G.xis={[G.me]:G.xi.slice(),[G.opp]:pickXI(G.opp)};G.imp={};G.inn=[newInn(a,b)];G.stage='play';ready()}
+const cur=()=>G.inn[G.inn.length-1];
+const spell=(n,i)=>n.bw[i]||(n.bw[i]={balls:0,r:0,w:0});
+function eligible(n){const all=bowlers(n.f)(n.vs),left=all.filter(i=>spell(n,i).balls<24),c=left.filter(i=>i!==n.prev);return c.length?c:left.length?left:all}
+function ready(){const n=cur();if(n.bowler===null){const c=eligible(n),r=i=>TEAMS[n.vs][3][i][2]+Math.random()*25;n.bowler=c.map(i=>[r(i),i]).sort((a,b)=>b[0]-a[0])[0][1]}}
+const ovs=(t,list)=>list.filter(i=>TEAMS[t][3][i][3]).length;
+function impactIn(t){const xi=G.xis[t],full=ovs(t,xi)>=4;return TEAMS[t][3].map((_,i)=>i).filter(i=>!xi.includes(i)&&!(full&&TEAMS[t][3][i][3]))}
+function impactOut(t){const n=cur(),crease=n.t===t?[n.bats[n.on].i,n.bats[n.off].i]:[];return G.xis[t].filter(i=>!crease.includes(i))}
+function canSub(){const n=cur();return (n.balls%6===0&&!n.over.length)||n.over[n.over.length-1]==='W'}
+function impact(t,out,inn){if(G.imp[t]||!canSub()||!impactOut(t).includes(out)||!impactIn(t).includes(inn))return false;
+ const n=cur(),swap=l=>l.map(i=>i===out?inn:i);G.xis[t]=swap(G.xis[t]);G.imp[t]={out,in:inn};
+ if(n.t===t){if(n.queue.includes(out))n.queue=swap(n.queue);else n.queue.unshift(inn)}
+ else{n.f=swap(n.f);if(n.bowler===out){n.bowler=null;ready()}}
+ n.comm.unshift('Impact player, '+TEAMS[t][0]+': '+nm(t,inn)+' replaces '+nm(t,out));return true}
+function cpuImpact(){const t=G.opp,n=cur(),p=i=>TEAMS[t][3][i],k=n.t===t?1:2,best=impactIn(t).sort((a,b)=>p(b)[k]-p(a)[k])[0];
+ const out=impactOut(t).sort((a,b)=>p(a)[k]-p(b)[k]);
+ for(const o of out)if(p(best)[k]>p(o)[k]&&G.xis[t].filter(i=>i!==o).concat(best).filter(i=>p(i)[2]>0).length>=5){impact(t,o,best);return}}
+function cpuAgg(n){const o=n.balls/6,target=G.inn.length>1?G.inn[0].s+1:0;
+ if(target){const rr=(target-n.s)/Math.max(1,120-n.balls)*6;return rr>12?'all':rr>9?'att':rr<6?'def':'bal'}
+ return o>=16?(n.w<7?'all':'att'):o<6&&n.w<2?'att':n.w>=5&&o<14?'def':'bal'}
+function cpuPlan(n){const o=n.balls/6,s=TEAMS[n.t][3][n.bats[n.on].i][1];return o>=16?'death':o<6||s<50?'att':cpuAgg(n)==='all'?'def':'bal'}
+function ball(){const n=cur();if(G.stage!=='play')return;ready();
+ const batting=n.t===G.me,agg=batting?G.agg:cpuAgg(n),plan=batting?cpuPlan(n):G.plan;
+ const c=n.bats[n.on],bt=TEAMS[n.t][3][c.i],bo=TEAMS[n.vs][3][n.bowler],sp=spell(n,n.bowler),ov0=Math.floor(n.balls/6);
+ const o=outcome(bt[1],bo[2],ov0,agg,plan),head=ov0+'.'+(n.balls%6+1)+' '+bo[0]+' to '+bt[0]+': ';
+ if(o.wide){n.s++;sp.r++;n.over.push('wd');n.comm.unshift(head+'wide')}
+ else{n.balls++;sp.balls++;c.b++;
+  if(o.out){n.w++;sp.w++;const how=['bowled','caught','caught','lbw'][Math.random()*4|0];c.out=how+', '+bo[0];n.over.push('W');n.comm.unshift(head+'OUT, '+how+'!');
+   if(n.w<10&&n.queue.length){n.bats.push({i:n.queue.shift(),r:0,b:0,out:''});n.on=n.bats.length-1}}
+  else{c.r+=o.run;n.s+=o.run;sp.r+=o.run;n.over.push(o.run);n.comm.unshift(head+(o.run===6?'SIX!':o.run===4?'FOUR!':o.run?o.run+(o.run>1?' runs':' run'):'no run'));if(o.run%2)[n.on,n.off]=[n.off,n.on]}}
+ n.comm.length=Math.min(n.comm.length,8);
+ const target=G.inn.length>1?G.inn[0].s+1:0;
+ if(n.w>=10||n.balls>=120||target&&n.s>=target){endInn();return}
+ if(!o.wide&&n.balls%6===0){[n.on,n.off]=[n.off,n.on];n.prev=n.bowler;n.bowler=null;n.over=[];ready()}}
+function box(n){return {t:n.t,vs:n.vs,s:n.s,w:n.w,balls:n.balls,bat:n.bats,bowl:Object.entries(n.bw).filter(e=>e[1].balls).map(([i,v])=>({i:+i,...v}))}}
+function endInn(){const n=cur();if(G.inn.length===1){G.inn.push(newInn(n.vs,n.t));cpuImpact();ready();return}
+ const x=box(G.inn[0]),y=box(n);let win,txt;
+ if(y.s>x.s){win=y.t;txt=TEAMS[win][0]+' won by '+(10-y.w)+' wickets'}
+ else if(y.s<x.s){win=x.t;const m=x.s-y.s;txt=TEAMS[win][0]+' won by '+m+' run'+(m>1?'s':'')}
+ else{win=Math.random()<.5?x.t:y.t;txt=TEAMS[win][0]+' won the Super Over'}
+ G.result={a:x.t,b:y.t,x,y,win,txt};G.stage='done';
+ if(G.season!==null&&G.season===S.res.length+S.po.length&&S.champ===null){record(G.result);save()}}
+const $=id=>document.getElementById(id),KEY='ipl27b';
+let S,tab='season',mine=-1;
+function fresh(){S={mine,fx:fixtures(),res:[],tab:TEAMS.map(()=>({p:0,w:0,pts:0,rf:0,bf:0,ra:0,bb:0})),runs:{},wk:{},po:[],champ:null,last:null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+try{S=JSON.parse(localStorage.getItem(KEY));if(S)mine=S.mine}catch(e){}
+if(!S)fresh();
+function stats(m){for(const n of[m.x,m.y]){for(const b of n.bat){const k=n.t+':'+b.i;S.runs[k]=(S.runs[k]||0)+b.r}for(const b of n.bowl){const k=n.vs+':'+b.i;S.wk[k]=(S.wk[k]||0)+b.w}}}
+function table(){return TEAMS.map((_,i)=>i).sort((a,b)=>S.tab[b].pts-S.tab[a].pts||nrr(b)-nrr(a))}
+function nrr(i){const t=S.tab[i];return t.bf?t.rf/t.bf*6-t.ra/t.bb*6:0}
+function pairNow(){const r=table(),p=S.po,l=k=>p[k].win==p[k].a?p[k].b:p[k].a;
+ return [[r[0],r[1]],[r[2],r[3]],p.length>1?[l(0),p[1].win]:0,p.length>2?[p[0].win,p[2].win]:0][p.length]}
+function record(m){if(S.res.length<70){S.res.push([m.a,m.b,m.txt]);
+  for(const [n,o] of[[m.x,m.y],[m.y,m.x]]){const t=S.tab[n.t];t.p++;t.rf+=n.s;t.bf+=n.w==10?120:n.balls;t.ra+=o.s;t.bb+=o.w==10?120:o.balls;if(m.win==n.t){t.w++;t.pts+=2}}}
+ else{const p=S.po;m.name=['Qualifier 1','Eliminator','Qualifier 2','Final'][p.length];p.push({a:m.a,b:m.b,win:m.win,txt:m.txt,name:m.name});if(p.length==4)S.champ=m.win}
+ stats(m);S.last=m}
+function step(){if(S.champ!==null)return;record(play(...(S.res.length<70?S.fx[S.res.length]:pairNow())))}
+function run(mode){if(mode==='one')step();
+ else if(mode==='mine'){while(S.champ===null&&!nextMine())step()}
+ else if(mode==='league'){while(S.res.length<70)step()}
+ else while(S.champ===null)step();
+ save();render()}
+const tag=i=>`<b class="tag" style="--c:${TEAMS[i][2]}">${TEAMS[i][0]}</b>`;
+const name=k=>{const[t,i]=k.split(':');return [TEAMS[t][3][i][0],+t]};
+const ov=b=>Math.floor(b/6)+'.'+b%6;
+function card(m){const inn=n=>`<details><summary>${tag(n.t)} <strong>${n.s}/${n.w}</strong> <span class="dim">(${ov(n.balls)})</span></summary>
+ <table>${n.bat.map(b=>`<tr><td>${TEAMS[n.t][3][b.i][0]}<small>${b.out||'not out'}</small></td><td>${b.r}</td><td class="dim">${b.b}b</td></tr>`).join('')}</table>
+ <table>${n.bowl.map(b=>`<tr><td>${TEAMS[n.vs][3][b.i][0]}</td><td>${b.w}/${b.r}</td><td class="dim">${ov(b.balls)} ov</td></tr>`).join('')}</table></details>`;
+ return `<section class="card"><p class="dim">${m.name||'Match '+S.res.length}</p>${inn(m.x)}${inn(m.y)}<p class="res">${m.txt}</p></section>`}
+function caps(o,u){return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>{const[n,t]=name(k);return `<tr><td>${n} ${tag(t)}</td><td>${v} ${u}</td></tr>`}).join('')||'<tr><td class="dim">Play a match to see leaders</td></tr>'}
+const liveSeason=()=>G&&G.season!==null&&G.stage!=='done'&&G.season===S.res.length+S.po.length;
+function seasonActs(label){
+ if(liveSeason())return `<div class="acts"><button class="main" data-g="resume">Resume my match</button></div>`;
+ const f=nextMine(),sim=(S.res.length<70?'<button data-run="league">Auto-sim league</button>':'')+'<button data-run="all">Auto-sim season</button>';
+ if(mine<0)return `<p class="dim">Choose My team to play its matches ball by ball, or just simulate.</p><div class="acts"><button class="main" data-run="one">${label}</button>${sim}</div>`;
+ if(f){const o=f[0]===mine?f[1]:f[0],when=S.res.length<70?'League game '+(S.tab[mine].p+1)+' of 14':label.replace(/^Play (the )?/,'');
+  return `<section class="card"><p class="dim">${when}</p><p>${tag(mine)} v ${tag(o)}</p></section><div class="acts"><button class="main" data-g="season">Play this match</button><button data-run="one">Simulate it</button>${sim}</div>`}
+ return `<div class="acts"><button class="main" data-run="mine">Go to my next match</button><button data-run="one">${label}</button>${sim}</div>`}
+function render(){let h='';
+ if(tab==='play')h=playView();
+ else if(tab==='season'){
+  const done=S.champ!==null,label=done?'':S.res.length<70?'Next match':['Play Qualifier 1','Play Eliminator','Play Qualifier 2','Play the Final'][S.po.length];
+  h+=`<label class="dim">My team <select id="my"><option value="-1">None</option>${TEAMS.map((t,i)=>`<option value="${i}"${i==mine?' selected':''}>${t[1]}</option>`).join('')}</select></label>`;
+  if(done)h+=`<section class="champ" style="--c:${TEAMS[S.champ][2]}"><span>IPL 2027 champions</span><h2>${TEAMS[S.champ][1]}</h2></section>`;
+  else h+=seasonActs(label);
+  if(S.last)h+=card(S.last);
+  if(S.po.length)h+=`<section class="card">${S.po.map(p=>`<p><span class="dim">${p.name}: ${TEAMS[p.a][0]} v ${TEAMS[p.b][0]}</span><br>${p.txt}</p>`).join('')}</section>`;
+  h+=`<div class="scroll"><table><tr class="dim"><th>Team</th><th>P</th><th>W</th><th>L</th><th>NRR</th><th>Pts</th></tr>${table().map((i,r)=>{const t=S.tab[i];return `<tr class="${r==3?'cut ':''}${i==mine?'me':''}"><td>${tag(i)}</td><td>${t.p}</td><td>${t.w}</td><td>${t.p-t.w}</td><td>${nrr(i).toFixed(2)}</td><td><strong>${t.pts}</strong></td></tr>`}).join('')}</table></div>
+  <button id="reset">New season</button>`;
+ }else if(tab==='stats')h=`<h3>Orange Cap</h3><table>${caps(S.runs,'runs')}</table><h3>Purple Cap</h3><table>${caps(S.wk,'wkts')}</table>`;
+ else h=TEAMS.map((t,i)=>{const xi=pickXI(i);return `<details class="card"${i==mine?' open':''}><summary>${tag(i)} ${t[1]}</summary><ul>${t[3].map((p,j)=>`<li class="${xi.includes(j)?'xi':''}">${p[0]}${p[3]?' ✈':''}</li>`).join('')}</ul></details>`}).join('')+'<p class="dim">Bold: simulator XI. ✈: overseas.</p>';
+ $('view').innerHTML=h;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))}
+let armed=false;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;render()}else if(b.dataset.g||b.dataset.agg||b.dataset.plan)gclick(b);else if(b.dataset.run)run(b.dataset.run);
+ else if(b.id==='reset'){if(!armed){armed=true;b.textContent='Tap again to erase this season';setTimeout(()=>{armed=false;render()},3000)}else{armed=false;if(G&&G.season!==null){G=null;gsave()}fresh();save();render()}}});
+document.addEventListener('change',e=>{if(gchange(e.target))return;if(e.target.id==='my'){mine=+e.target.value;S.mine=mine;save();render()}});
+const opt=(v,l,s)=>`<option value="${v}"${v==s?' selected':''}>${l}</option>`;
+const teamOpts=s=>TEAMS.map((t,i)=>opt(i,t[1],s)).join('');
+let setup={me:0,opp:6};
+function nextMine(){if(S.mine<0||S.champ!==null)return null;
+ if(S.res.length<70){const f=S.fx[S.res.length];return f.includes(S.mine)?f:null}
+ const f=pairNow();return f.includes(S.mine)?f:null}
+function playView(){
+ if(G&&G.season!==null&&G.stage!=='done'&&!liveSeason())G=null;
+ if(!G){const f=nextMine();return `<section class="card"><h3>Play a match</h3><p class="dim">Pick your XI, then call the shots ball by ball.</p>
+  <p><label>Your team <select id="gme">${teamOpts(setup.me)}</select></label></p><p><label>Opponent <select id="gopp">${teamOpts(setup.opp)}</select></label></p></section>
+  <div class="acts"><button class="main" data-g="new">Pick my XI</button>${f?`<button class="main" data-g="season">Play my season match v ${TEAMS[f[0]===S.mine?f[1]:f[0]][0]}</button>`:''}</div>`}
+ if(G.stage==='pick'){const e=xiError();return `<h3>${TEAMS[G.me][1]}: your XI</h3><p class="dim">${G.xi.length}/11 picked, ${G.xi.filter(i=>TEAMS[G.me][3][i][3]).length}/4 overseas (✈). Batting order follows this list.</p>
+  <div class="card">${TEAMS[G.me][3].map((p,i)=>`<label class="pl"><input type="checkbox" data-p="${i}"${G.xi.includes(i)?' checked':''}> <span>${p[0]}${p[3]?' ✈':''}</span><small>Bat ${p[1]}${p[2]?' · Bowl '+p[2]:''}</small></label>`).join('')}</div>
+  <p class="res" role="status">${e}</p><div class="acts"><button data-g="best">Best XI</button><button data-g="quit">Cancel</button><button class="main" data-g="toss"${e?' disabled':''}>Go to the toss</button></div>`}
+ if(G.stage==='toss'){const t=G.toss,head=`<h3>The toss</h3><p>${tag(G.me)} v ${tag(G.opp)}</p>`;
+  if(!t)return head+`<p class="dim">Call the coin.</p><div class="acts"><button class="main half" data-g="heads">Heads</button><button class="main half" data-g="tails">Tails</button></div>`;
+  return head+`<section class="card" role="status"><p>${t.coin}. ${t.text}</p></section><div class="acts">${t.won?'<button class="main half" data-g="bat">Bat first</button><button class="main half" data-g="bowl">Bowl first</button>':`<button class="main" data-g="${t.bat?'bat':'bowl'}">Start match</button>`}</div>`}
+ if(G.stage==='done')return card({...G.result,name:'Full time'})+`<p class="dim">${G.toss?G.toss.text:''}</p>`+`<div class="acts"><button class="main" data-g="quit">${G.season!==null?'Back to season':'New match'}</button></div>`;
+ const n=cur(),batting=n.t===G.me,target=G.inn.length>1?G.inn[0].s+1:0,a=n.bats[n.on],b=n.bats[n.off],sp=spell(n,n.bowler),fresh=n.balls%6===0&&!n.over.length;
+ const bl=(x,s)=>`<tr><td>${nm(n.t,x.i)}${s?' *':''}</td><td>${x.r}</td><td class="dim">${x.b}b</td></tr>`;
+ return `<section class="card"><p>${tag(n.t)} <span class="big">${n.s}/${n.w}</span> <span class="dim">${ov(n.balls)} ov</span></p>
+  <p class="dim">${target?`Need ${target-n.s} from ${120-n.balls} balls`:'First innings, '+(batting?'you are batting':'you are bowling')}</p>
+  <table>${bl(a,1)}${bl(b)}<tr><td>${nm(n.vs,n.bowler)}</td><td>${sp.w}/${sp.r}</td><td class="dim">${ov(sp.balls)} ov</td></tr></table>
+  <div class="balls">${n.over.map(x=>`<i class="${x==='W'?'w':x>=4?'f':''}">${x}</i>`).join('')}</div></section>
+ ${batting?`<p class="lab">Batting aggression</p><div class="modes">${Object.entries(AGG).map(([k,v])=>`<button data-agg="${k}" aria-pressed="${G.agg===k}">${v[0]}</button>`).join('')}</div>
+   ${n.queue.length?`<label class="dim">Next batter <select id="next">${n.queue.map(i=>opt(i,nm(n.t,i),n.queue[0])).join('')}</select></label>`:''}`
+ :`<label class="dim">Bowler ${fresh?'':'(locked until the over ends)'} <select id="bowler"${fresh?'':' disabled'}>${eligible(n).includes(n.bowler)?eligible(n).map(i=>opt(i,nm(n.vs,i)+' · '+(4-Math.ceil(spell(n,i).balls/6))+' ov left',n.bowler)).join(''):opt(n.bowler,nm(n.vs,n.bowler),n.bowler)}</select></label>
+   <p class="lab">Bowling mode</p><div class="modes">${Object.entries(PLAN).map(([k,v])=>`<button data-plan="${k}" aria-pressed="${G.plan===k}">${v}</button>`).join('')}</div><p class="dim">${PTIP[G.plan]}</p>`}
+ ${impactView(n)}
+ <div class="acts"><button class="main" data-g="ball">${batting?'Face':'Bowl'} next ball</button><button data-g="over">Finish over</button><button data-g="innings">Sim innings</button></div>
+ <div class="card" aria-live="polite">${n.comm.map(c=>`<p>${c}</p>`).join('')||'<p class="dim">Ball-by-ball commentary appears here.</p>'}</div>
+ <button data-g="quit">Leave match</button>`}
+function impactView(n){const t=G.me,u=G.imp[t];
+ if(u)return `<p class="dim">Impact player used: ${nm(t,u.in)} for ${nm(t,u.out)}.</p>`;
+ const label=i=>{const p=TEAMS[t][3][i];return p[0]+(p[3]?' ✈':'')+' · Bat '+p[1]+(p[2]?' Bowl '+p[2]:'')};
+ const out=impactOut(t),ins=impactIn(t).sort((a,b)=>{const k=n.t===t?1:2;return TEAMS[t][3][b][k]-TEAMS[t][3][a][k]});
+ return `<details class="card" id="imp"><summary><strong>Impact player</strong> <span class="dim">${canSub()?'available now':'at over end or wicket'}</span></summary>
+  <p><label>Out <select id="iout">${out.map(i=>opt(i,label(i),'')).join('')}</select></label></p><p><label>In <select id="iin">${ins.map(i=>opt(i,label(i),'')).join('')}</select></label></p>
+  <div class="acts"><button class="main" data-g="sub"${canSub()?'':' disabled'}>Make the swap</button></div></details>`}
+let leave=false;
+function gclick(b){const k=b.dataset.g;
+ if(b.dataset.agg)G.agg=b.dataset.agg;
+ else if(b.dataset.plan)G.plan=b.dataset.plan;
+ else if(k==='new'){if(setup.me===setup.opp)setup.opp=(setup.me+1)%10;newGame(setup.me,setup.opp,null)}
+ else if(k==='season'){const f=nextMine();if(!f)return;newGame(S.mine,f[0]===S.mine?f[1]:f[0],S.res.length+S.po.length);if(S.xi&&S.xi.t===S.mine)G.xi=S.xi.i.slice();tab='play'}
+ else if(k==='resume')tab='play';
+ else if(k==='best')G.xi=pickXI(G.me);
+ else if(k==='toss'){if(G.season!==null){S.xi={t:G.me,i:G.xi.slice()};save()}G.stage='toss';G.toss=null}
+ else if(k==='heads'||k==='tails'){const coin=Math.random()<.5?'heads':'tails',won=coin===k,bat=Math.random()<.35;
+  G.toss={coin:coin[0].toUpperCase()+coin.slice(1),won,bat:!bat,text:won?'You won the toss.':TEAMS[G.opp][0]+' won the toss and chose to '+(bat?'bat':'bowl')+'.'}}
+ else if(k==='bat'||k==='bowl'){if(G.toss.won)G.toss.text='You won the toss and chose to '+k+'.';startMatch(k==='bat')}
+ else if(k==='sub'){impact(G.me,+$('iout').value,+$('iin').value)}
+ else if(k==='ball')ball();
+ else if(k==='over'){const n=cur(),o=Math.floor(n.balls/6);while(G.stage==='play'&&cur()===n&&Math.floor(n.balls/6)===o)ball()}
+ else if(k==='innings'){const n=cur();while(G.stage==='play'&&cur()===n)ball()}
+ else if(k==='quit'){if(G.stage==='play'&&!leave){leave=true;b.textContent='Tap again to abandon match';setTimeout(()=>{leave=false;render()},3000);return}leave=false;if(G.season!==null)tab='season';G=null}
+ gsave();render()}
+function gchange(t){const v=+t.value;
+ if(t.id==='gme')setup.me=v;else if(t.id==='gopp')setup.opp=v;
+ else if(t.id==='bowler')cur().bowler=v;
+ else if(t.id==='iout'||t.id==='iin')return true;
+ else if(t.id==='next'){const q=cur().queue;q.splice(q.indexOf(v),1);q.unshift(v)}
+ else if(t.dataset.p!==undefined){const i=+t.dataset.p;G.xi=t.checked?[...G.xi,i].sort((a,b)=>a-b):G.xi.filter(x=>x!==i)}
+ else return false;
+ gsave();render();return true}
+render();
+</script>
+</body>
+</html>
